@@ -53,7 +53,8 @@ public class ImageScraperService {
                     byte[] imageBytes = in.readAllBytes();
                     String fileName = Paths.get(new URI(imgUrl).getPath()).getFileName().toString();
 
-                    imageStorageService.saveImageToBucket(fileName, imageBytes);
+                    String result = imageStorageService.saveImageToBucket(fileName, imageBytes);
+                    System.out.println(result);
                 } catch (URISyntaxException e) {
                     throw new RuntimeException(e);
                 } catch (NoSuchAlgorithmException e) {

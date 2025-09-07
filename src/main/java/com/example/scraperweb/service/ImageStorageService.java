@@ -32,9 +32,13 @@ public class ImageStorageService {
         loadHashesFromBucket();
     }
 
-    public void saveImageToBucket(String fileName, byte[] content) throws NoSuchAlgorithmException {
+    public String saveImageToBucket(String fileName, byte[] content) throws NoSuchAlgorithmException {
         MessageDigest messageDigest = MessageDigest.getInstance("SHA-256");
         String hashSHA = bytesTo32(messageDigest.digest(content)).toLowerCase(Locale.ROOT);
+
+        if(hashCache.contains(hashSHA)){
+            return "Image already exists in cache:" + fileName;
+        }
 
         try{
             s3Client.headObject(HeadObjectRequest.builder()
@@ -42,6 +46,7 @@ public class ImageStorageService {
                     .key("hashes/" + hashSHA)
                     .build());
             hashCache.add(hashSHA);
+            return "Image already exists in MinIO:" + fileName;
         }
         catch (S3Exception e){
         }
@@ -61,6 +66,8 @@ public class ImageStorageService {
                 .build(),
             RequestBody.fromBytes(new byte[0]));
         hashCache.add(hashSHA);
+
+        return "Image '" + fileName + "' uploaded successfully";
     }
 
     public void loadHashesFromBucket(){
